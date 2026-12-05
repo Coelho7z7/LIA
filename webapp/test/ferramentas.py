@@ -96,6 +96,7 @@ def main():
                                                               "Osasco", "a", "uma", "?", "Ana Maria Braga!"]],
     }
     tools.MEMORY_DIR = ROOT / "memoria_simulada" / "teste_web"
+    tools.MEMORY_DIR.mkdir(parents=True, exist_ok=True)  # num clone novo a memoria_simulada/ ainda não existe
     tools._save_json("fatos.json", fatos)
     out["recordar"] = [[q, tools.recordar(q)] for q in perguntas]
     path = Path(__file__).with_name("ferramentas.json")

@@ -1,35 +1,40 @@
-# LIA: uma IA pessoal feita do zero
+<div align="center">
 
-Uma assistente que conversa no tom de um amigo esperto e **faz coisas no seu PC**:
-abre apps, sites e pastas, pesquisa, calcula, cria lembretes, anota, controla volume e
-música, vê o clima e guarda coisas sobre você.
+<img src="web/logo.png" alt="Logo da LIA" width="88" />
 
-Tudo foi feito do zero: tokenizador, Transformer, treino, uso de ferramentas e
-interface. Nenhum modelo pronto, nenhum peso pré-treinado de terceiros. O PyTorch só
-fornece tensores e gradientes. Roda inteira na sua máquina (só o clima consulta a
-internet).
+# LIA
 
-## Começo rápido
+**Uma IA pessoal feita do zero, que conversa no tom de um amigo e faz coisas no seu PC.**
+Tokenizador, Transformer, treino, uso de ferramentas e interface: tudo escrito à mão, sem modelo pronto.
 
-```powershell
-$py = "$env:USERPROFILE\.venvs\mini-gpt\Scripts\python.exe"
+[![Testes](https://github.com/Coelho7z7/LIA/actions/workflows/testes.yml/badge.svg)](https://github.com/Coelho7z7/LIA/actions/workflows/testes.yml)
+![Python](https://img.shields.io/badge/Python_3-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-F38020?logo=cloudflarepages&logoColor=white)
+[![Licença MIT](https://img.shields.io/badge/licença-MIT-blue)](LICENSE)
 
-& $py web.py          # interface no navegador (http://127.0.0.1:7860)
-& $py chat.py         # ou no terminal
-```
+[Testar no navegador](https://lia-ai.pages.dev) · [O que ela faz](#o-que-ela-sabe-fazer) · [Começo rápido](#começo-rápido)
 
-Para treinar de novo do começo (gera dados, tokeniza, treina e avalia):
+<br />
 
-```powershell
-& $py treinar.py --nome Lia --minutos-chat 90
-```
+<img src="docs/screenshots/conversa.webp" alt="Conversa com a LIA: ela cumprimenta, calcula 15% de 200 com a ferramenta de cálculo, diz a data e conta uma piada" width="100%" />
 
-Em outro computador: `python -m venv .venv`, `pip install -r requirements.txt` e baixe o
-modelo pronto (não precisa treinar):
+<sub>Conversa de verdade na versão web, com o modelo rodando dentro do navegador.</sub>
 
-```powershell
-gh release download treino-v7 --repo Coelho7z7/LIA --dir out
-```
+</div>
+
+## Sobre
+
+A LIA é uma assistente que abre apps, sites e pastas, pesquisa, calcula, cria lembretes, anota, controla volume e música, vê o clima e guarda coisas sobre você. Ela tem ~28 milhões de parâmetros e foi treinada do zero numa RTX 3050 de 6 GB.
+
+Nenhum modelo pronto, nenhum peso pré-treinado de terceiros: o PyTorch só fornece tensores e gradientes. Ela roda inteira na sua máquina (só o clima consulta a internet).
+
+## Testar no navegador
+
+A versão web, em **[lia-ai.pages.dev](https://lia-ai.pages.dev)**, roda o mesmo modelo dentro do navegador, num motor em JavaScript escrito para ele. Na primeira visita ela baixa o modelo (~53 MB) e depois funciona sem servidor nenhum: a conversa, a memória e as notas ficam no seu navegador.
+
+Na web, as ferramentas que mexem no PC (apps, pastas, volume, mídia e bloquear) ficam de fora. As outras funcionam, e os sites abrem numa aba nova.
 
 ## O que ela sabe fazer
 
@@ -67,27 +72,6 @@ você digita ──► tokenizador BPE ──► Transformer (KV cache) ──�
                          └────── o modelo comenta o resultado ◄──────────┘
 ```
 
-### Arquivos
-
-| Arquivo | O que faz |
-|---|---|
-| `tokenizer.py` | BPE em nível de bytes + tokens especiais de conversa (`<\|user\|>`, `<\|call\|>`...) |
-| `model.py` | Transformer estilo Llama: RMSNorm, RoPE, SwiGLU, KV cache, amostragem top-k/top-p |
-| `tools.py` | As ferramentas, a busca de apps instalados e a calculadora segura |
-| `make_dialogues.py` | Gera milhares de conversas de treino no tom da personalidade |
-| `prepare.py` | Treina o tokenizador e transforma textos e conversas em tokens |
-| `train.py` | Treino em duas etapas: pré-treino (seus textos) e chat (SFT) |
-| `agent.py` | O "cérebro": histórico, KV cache entre turnos, chamada de ferramentas |
-| `conselho.py` | Vários papéis propõem a fala, uma revisora critica e a Lia decide (veja abaixo) |
-| `agentes.py` | Os agentes que você cria: função, ferramentas, rotinas com horário (veja abaixo) |
-| `chat.py` / `web.py` | Interface no terminal / no navegador (`web/index.html`) |
-| `eval.py` | Mede acerto em pedidos que o modelo nunca viu |
-| `treinar.py` | Roda tudo em sequência |
-| `test_ia.py` | Testes da mecânica (não precisa de modelo treinado) |
-| `generate.py` | Continua texto com o modelo base (pré-treino) |
-
-### Detalhes que fazem diferença
-
 - **A decisão de usar ferramenta é do modelo.** O código só valida: ferramentas
   inventadas são rejeitadas, e não existe ferramenta de "rodar comando". Na pior das
   hipóteses ela abre o app errado, e é por isso que ações que abrem coisas pedem
@@ -106,7 +90,90 @@ você digita ──► tokenizador BPE ──► Transformer (KV cache) ──�
   coisas. O que você digita nunca vira token especial, ou seja, digitar `<|call|>`
   não finge uma chamada de ferramenta.
 
-## O conselho (vários papéis debatem antes de responder)
+## Resultados
+
+Medidos no `eval.py`, com 920 pedidos que o modelo **nunca viu** no treino:
+
+| modelo | rota | ferramenta | argumento | fidelidade |
+|---|---|---|---|---|
+| small, 60k conversas, CPU (`treino-v3`) | 95% | 86% | 65% | 96% |
+| medium, 400k conversas, 1h GPU | 96% | 87% | 67% | 96% |
+| + BPE-dropout + moldes só de treino, 600k, 2h | 99% | 94% | 87% | 99% |
+| + 1,2M conversas, 22 mil passos | 99% | 97% | 89% | 99% |
+| + conversa pura (negativos), `treino-v7` | 99% | 97% | 90% | 99% |
+
+Com o [conselho interno](#o-conselho), em que vários papéis propõem a resposta e uma revisora confere:
+
+| | rota | ferramenta | argumento | papo que não vira ferramenta | lembrete | pergunta geral |
+|---|---|---|---|---|---|---|
+| `treino-v7` sozinho | 99% | 97% | 90% | 85% | 60% | 68% |
+| `treino-v7` + conselho | 99% | 98% | 94% | 98% | 100% | 88% |
+
+## Stack
+
+| Parte | Tecnologia |
+| --- | --- |
+| Modelo | Transformer estilo Llama (RMSNorm, RoPE, SwiGLU, KV cache), escrito do zero sobre o PyTorch |
+| Tokenizador | BPE em nível de bytes, próprio, com BPE-dropout e tokens especiais de conversa |
+| Treino | Pré-treino nos seus textos e SFT só nas falas dela, numa RTX 3050 6 GB |
+| Ferramentas | Python puro, com calculadora segura (sem `eval`) e confirmação para o que abre coisas |
+| Interface | `web.py` (servidor local só em `127.0.0.1`, com token por sessão) e `web/index.html` |
+| Versão web | Motor em JavaScript num Web Worker, com os pesos em f16 ou int8, no Cloudflare Pages |
+| Testes | `test_ia.py` (mecânica, com modelo minúsculo) e paridade das ferramentas Python × JavaScript, no GitHub Actions |
+
+## Começo rápido
+
+```powershell
+$py = "$env:USERPROFILE\.venvs\mini-gpt\Scripts\python.exe"
+
+& $py web.py          # interface no navegador (http://127.0.0.1:7860)
+& $py chat.py         # ou no terminal
+```
+
+Em outro computador: `python -m venv .venv`, `pip install -r requirements.txt` e baixe o modelo pronto (não precisa treinar):
+
+```powershell
+gh release download treino-v7 --repo Coelho7z7/LIA --dir out
+```
+
+Para treinar de novo do começo (gera dados, tokeniza, treina e avalia):
+
+```powershell
+& $py treinar.py --nome Lia --minutos-chat 90
+```
+
+Para rodar os testes (não precisam de modelo treinado):
+
+```powershell
+python test_ia.py
+python webapp/test/ferramentas.py; node webapp/test/ferramentas.js
+```
+
+<details>
+<summary><strong>Arquivos</strong></summary>
+
+| Arquivo | O que faz |
+|---|---|
+| `tokenizer.py` | BPE em nível de bytes + tokens especiais de conversa (`<\|user\|>`, `<\|call\|>`...) |
+| `model.py` | Transformer estilo Llama: RMSNorm, RoPE, SwiGLU, KV cache, amostragem top-k/top-p |
+| `tools.py` | As ferramentas, a busca de apps instalados e a calculadora segura |
+| `make_dialogues.py` | Gera milhares de conversas de treino no tom da personalidade |
+| `prepare.py` | Treina o tokenizador e transforma textos e conversas em tokens |
+| `train.py` | Treino em duas etapas: pré-treino (seus textos) e chat (SFT) |
+| `agent.py` | O "cérebro": histórico, KV cache entre turnos, chamada de ferramentas |
+| `conselho.py` | Vários papéis propõem a fala, uma revisora critica e a Lia decide (veja abaixo) |
+| `agentes.py` | Os agentes que você cria: função, ferramentas, rotinas com horário (veja abaixo) |
+| `chat.py` / `web.py` | Interface no terminal / no navegador (`web/index.html`) |
+| `eval.py` | Mede acerto em pedidos que o modelo nunca viu |
+| `treinar.py` | Roda tudo em sequência |
+| `test_ia.py` | Testes da mecânica (não precisa de modelo treinado) |
+| `generate.py` | Continua texto com o modelo base (pré-treino) |
+| `export_web.py` / `build_web.py` | Exportam os pesos e montam o site da versão web (`webapp/`) |
+
+</details>
+
+<details id="o-conselho">
+<summary><strong>O conselho (vários papéis debatem antes de responder)</strong></summary>
 
 Em vez de uma resposta só, vários papéis propõem a próxima fala, uma revisora aponta os
 problemas e a Lia junta tudo e decide. Roda por dentro, sem aparecer na interface; vem
@@ -148,7 +215,10 @@ No `eval.py` (os mesmos 920 casos nunca vistos), `python eval.py --conselho`:
 Nenhum tipo de pedido piorou. O que sobra é quase todo do próprio modelo preferir uma
 versão mais curta do pedido ("youtube: o espaço" em vez de "documentário sobre o espaço").
 
-## Seus agentes (no modelo do Grok Bot)
+</details>
+
+<details>
+<summary><strong>Seus agentes (no modelo do Grok Bot)</strong></summary>
 
 A interface segue o [Grok Bot](https://docs.x.ai/grok-bot): a lateral é a lista de colegas
 (busca, **Novo**, a Lia e os agentes e grupos que você cria, com prévia, hora e não lidas);
@@ -191,7 +261,10 @@ exemplo) ainda é uma ferramenta nova em `tools.py`, exemplos no `make_dialogues
 treino novo. Ficaram de fora do Grok Bot o computador na nuvem de cada bot, "ensinar uma
 tarefa" gravando a tela e a memória que aprende o seu jeito.
 
-## Treino na GPU (a receita do modelo atual)
+</details>
+
+<details>
+<summary><strong>Treino na GPU (a receita do modelo atual)</strong></summary>
 
 O modelo em `out/` (release `treino-v7`) tem ~28 milhões de parâmetros e foi treinado
 do zero numa RTX 3050 6 GB em ~3h40. Para refazer (em pastas separadas, sem mexer no
@@ -207,15 +280,7 @@ do zero numa RTX 3050 6 GB em ~3h40. Para refazer (em pastas separadas, sem mexe
 (`make_dialogues.py` em vários processos com `--seed` diferentes e `--out` diferentes
 na mesma pasta gera bem mais rápido; o `prepare.py` lê todos os `.jsonl` dela.)
 
-Evolução no `eval.py` (mesmos 920 casos nunca vistos):
-
-| modelo | rota | ferramenta | argumento | fidelidade |
-|---|---|---|---|---|
-| small, 60k conversas, CPU (`treino-v3`) | 95% | 86% | 65% | 96% |
-| medium, 400k conversas, 1h GPU | 96% | 87% | 67% | 96% |
-| + BPE-dropout + moldes só de treino, 600k, 2h | 99% | 94% | 87% | 99% |
-| + 1,2M conversas, 22 mil passos | 99% | 97% | 89% | 99% |
-| + conversa pura (negativos), `treino-v7` | 99% | 97% | 90% | 99% |
+A evolução de cada versão está em [Resultados](#resultados).
 
 O que mais fez diferença:
 
@@ -230,7 +295,23 @@ O que mais fez diferença:
   dizia que perdeu o sono.
 - Mais dados ajudam, mas sozinhos quase nada: o ganho veio de *quais* dados.
 
-## Deixando ela melhor
+</details>
+
+<details>
+<summary><strong>Versão web: exportar e publicar</strong></summary>
+
+```powershell
+python export_web.py --ckpt out_v9/chat.pt     # pesos -> webapp/modelo (f16, ou --dtype i8 pela metade do tamanho)
+python build_web.py                             # site -> webapp/dist
+npx wrangler pages deploy webapp/dist --project-name lia-ai
+```
+
+A interface é a mesma do `web.py`: só a função `api()` muda, para falar com o `webapp/backend.js`, o "servidor" que roda dentro da própria página. O modelo roda num Web Worker (`webapp/engine/`), e os pesos vão em pedaços de até 24 MiB, o limite do Cloudflare Pages.
+
+</details>
+
+<details>
+<summary><strong>Deixando ela melhor</strong></summary>
 
 0. **Marque os erros dela.** Na interface, passe o mouse numa resposta e clique em
    **errou?**: a conversa vai para `data/feedback/erros.jsonl` (fora do git e fora do
@@ -256,6 +337,19 @@ O que mais fez diferença:
    ficam em `SMALLTALK` e nas listas `R_*` de `make_dialogues.py`. As frases foram
    escritas com a IA no feminino ("a Lia"); se trocar para um nome masculino, ajuste.
 
+</details>
+
+<details>
+<summary><strong>Lendo o treino</strong></summary>
+
+- `loss`: o quanto o modelo se surpreende com a resposta certa. Chute aleatório ≈
+  `ln(4096)` ≈ 8,3. Abaixo de 1 já é bom para chat.
+- `train` caindo e `val` subindo = está decorando. Pare, use mais dados ou aumente
+  o `--dropout`.
+- `out/log_sft.csv` guarda as perdas para você plotar.
+
+</details>
+
 ## Limites (sendo sincero)
 
 - Com ~28 milhões de parâmetros treinados numa placa de vídeo de entrada, ela é ótima em **pedidos
@@ -269,14 +363,13 @@ O que mais fez diferença:
 - Feito para Windows (menu Iniciar, teclas de mídia, pastas do sistema). Em Linux/Mac
   a conversa funciona, mas várias ferramentas ficam limitadas.
 
-## Lendo o treino
-
-- `loss`: o quanto o modelo se surpreende com a resposta certa. Chute aleatório ≈
-  `ln(4096)` ≈ 8,3. Abaixo de 1 já é bom para chat.
-- `train` caindo e `val` subindo = está decorando. Pare, use mais dados ou aumente
-  o `--dropout`.
-- `out/log_sft.csv` guarda as perdas para você plotar.
-
 ## Licença
 
 Código sob a [licença MIT](LICENSE).
+
+## Autor
+
+Feito por **Matheus Henrique Coelho Lopes**.
+
+[![GitHub](https://img.shields.io/badge/GitHub-Coelho7z7-181717?logo=github)](https://github.com/Coelho7z7)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Matheus_Henrique-0A66C2?logo=linkedin)](https://www.linkedin.com/in/matheus-henrique-390458440/)
